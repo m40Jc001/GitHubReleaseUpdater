@@ -10,6 +10,8 @@ A small Swift package and Sparkle alternative for ad-hoc signed or Developer ID 
 
 [中文说明](README.zh-CN.md)
 
+<p align="center"><img src="docs/images/update-flow.gif" width="560" alt="Menu shows Update to 1.0.1, the user confirms, the app relaunches as 1.0.1"></p>
+
 ```swift
 // Keep it in a property of your app delegate so it lives as long as the app.
 updates = UpdateController(configuration: .init(repository: "you/YourApp"))
@@ -61,6 +63,10 @@ Swift Package Manager:
 Then add `GitHubReleaseUpdaterUI` (ready-made menu items, dialogs and notifications) or only `GitHubReleaseUpdater` (core API, no UI) to your target. In Xcode: *File › Add Package Dependencies…* and paste the URL.
 
 ## Quick start
+
+![The update flow in the example app: menu item, confirmation dialog, relaunched app](docs/images/update-flow.png)
+
+*Screenshots of [`Examples/MenuBarDemo`](Examples/MenuBarDemo) finding this repository's `demo-v1.0.1` release, and the 1.0.1 build afterwards.*
 
 ### 1. Add the update menu
 
@@ -260,3 +266,5 @@ If this package saved you from writing your own updater, a ⭐ helps other peopl
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+This is an independent open-source project. It is not affiliated with or endorsed by GitHub, Inc. or Apple Inc.; GitHub, macOS and Mac App Store are trademarks of their respective owners.

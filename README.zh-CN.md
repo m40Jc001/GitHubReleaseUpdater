@@ -5,6 +5,8 @@
 
 [English](README.md)
 
+<p align="center"><img src="docs/images/update-flow.gif" width="560" alt="菜单显示「Update to 1.0.1」，用户确认后 app 以 1.0.1 重新启动"></p>
+
 ```swift
 // 存在 app delegate 的属性里，让它和 app 活得一样久
 updates = UpdateController(configuration: .init(repository: "you/YourApp"))
@@ -46,6 +48,10 @@ Swift Package Manager：
 target 依赖选 `GitHubReleaseUpdaterUI`（现成的菜单项、对话框、通知），或者只要 `GitHubReleaseUpdater`（核心 API，没有界面）。Xcode：*File › Add Package Dependencies…* 粘贴上面的网址。
 
 ## 快速开始
+
+![示例 app 的更新流程：菜单项、确认对话框、重启后的新版本](docs/images/update-flow.png)
+
+*截图来自 [`Examples/MenuBarDemo`](Examples/MenuBarDemo)，检查到本仓库的 `demo-v1.0.1` release，最后一张是 1.0.1 版的菜单。界面文字可以换成 `.simplifiedChinese`。*
 
 ### 1. 加上更新菜单
 
@@ -132,5 +138,7 @@ swift run updater-doctor --repo you/YourApp --asset YourApp.zip --bundle-id com.
 ## 授权
 
 MIT，见 [LICENSE](LICENSE)。
+
+这是独立的开源项目，与 GitHub, Inc. 或 Apple Inc. 没有关联，也没有得到它们的背书；GitHub、macOS、Mac App Store 是各自所有者的商标。
 
 如果这个库帮你省下了自己写更新逻辑的时间，点个 ⭐ 能让更多人找到它。
