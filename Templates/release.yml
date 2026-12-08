@@ -1,0 +1,52 @@
+# Copy to .github/workflows/release.yml in your app's repository.
+# Pushing a tag like v1.2.0 builds the app, zips it the way GitHubReleaseUpdater expects,
+# checks the version inside matches the tag, and publishes the release.
+#
+# Replace the "Build" step with however you build your app; it must leave YourApp.app in ./build.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+env:
+  APP_NAME: YourApp            # the .app is $APP_NAME.app, the asset is $APP_NAME.zip
+
+jobs:
+  release:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build
+        run: |
+          # Example for an Xcode project; replace as needed. With a Developer ID, drop the
+          # CODE_SIGN_* overrides, sign with your identity and notarize before zipping.
+          xcodebuild -scheme "$APP_NAME" -configuration Release -derivedDataPath .dd \
+            CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO
+          mkdir -p build
+          cp -R ".dd/Build/Products/Release/$APP_NAME.app" build/
+
+      - name: Check version matches tag
+        run: |
+          TAG_VERSION="${GITHUB_REF_NAME#v}"
+          APP_VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "build/$APP_NAME.app/Contents/Info.plist")
+          if [ "$TAG_VERSION" != "$APP_VERSION" ]; then
+            echo "Tag says $TAG_VERSION but $APP_NAME.app says $APP_VERSION" >&2
+            exit 1
+          fi
+
+      # Ad-hoc signature. Delete this step if you sign with a Developer ID instead.
+      - name: Sign ad-hoc
+        run: codesign --force --deep --sign - "build/$APP_NAME.app"
+
+      - name: Zip
+        run: ditto -c -k --keepParent "build/$APP_NAME.app" "$APP_NAME.zip"
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" "$APP_NAME.zip" --title "$GITHUB_REF_NAME" --generate-notes

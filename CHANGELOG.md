@@ -1,0 +1,10 @@
+# Changelog
+
+## 0.1.0
+
+First release.
+
+- `GitHubUpdater`: check GitHub Releases, download with redirect checks, verify the release asset's sha256 digest, validate the zip and the app inside, and replace the installed app atomically. Code signatures are checked with the Security framework; Developer ID apps must satisfy the installed app's designated requirement. Updates that need a newer macOS or another CPU are refused before the swap.
+- `UpdateController`: menu items, dot badge on the status item, notifications, confirmation dialog, download progress, relaunch and "updated" notice. English and Simplified Chinese strings.
+- `updater-doctor`: checks that a repository's releases can be installed.
+- Example menu bar app and a GitHub Actions release template.
