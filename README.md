@@ -115,7 +115,7 @@ That's all the convention there is:
 | Rule | Default | Change with |
 |---|---|---|
 | Tag is a version with a prefix | `v1.2.0` (also `v1.2`, `v1.2.0-beta.1`) | `tagPrefix: ""` for `1.2.0`, `tagPrefix: "myapp-v"` for monorepos |
-| Asset file name | `<CFBundleExecutable>.zip`, usually `<AppName>.zip` | `assetName: "Whatever.zip"` |
+| Asset file name | `<CFBundleExecutable>.zip`, usually `<AppName>.zip` | `assetName: "Whatever.zip"`; for names that change per release use `{version}` or `{tag}`: `"YourApp-{version}.zip"` matches `YourApp-1.2.0.zip` |
 | Zip contains exactly one `.app` | top level or one folder deep | — |
 | Same bundle identifier as the installed app | required | — |
 | `CFBundleShortVersionString` equals the tag version | required, including `-beta.1` on pre-releases | — |
@@ -175,7 +175,7 @@ All failures throw `UpdaterError` with a readable `localizedDescription`.
 ```swift
 UpdaterConfiguration(
     repository: "you/YourApp",     // required
-    assetName: "YourApp.zip",      // default: "<CFBundleExecutable>.zip"
+    assetName: "YourApp.zip",      // default: "<CFBundleExecutable>.zip"; "YourApp-{version}.zip" or "YourApp-{tag}.zip" for versioned names
     tagPrefix: "v",                // "" for bare tags, "cli-v" when one repo ships several apps
     includePrereleases: false,
     maxPages: 10                   // pages of 100 releases to scan

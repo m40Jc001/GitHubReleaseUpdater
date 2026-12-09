@@ -77,7 +77,39 @@ final class ReleaseSelectionTests: XCTestCase {
             rel("v1.0.0", draft: true), rel("v1.1.0", prerelease: true), rel("latest"),
             rel("v1.2.0", assets: [asset("Other.zip")]),
         ], configuration: config).map(\.verdict)
-        XCTAssertEqual(verdicts, [.draft, .prerelease, .tagIsNotAVersion, .missingAsset])
+        XCTAssertEqual(verdicts, [.draft, .prerelease, .tagIsNotAVersion, .missingAsset(expected: "Demo.zip")])
+    }
+
+    func test_asset_name_placeholders() {
+        let cases: [(name: String, template: String, prefix: String, tag: String, assets: [String], want: ReleaseSelector.Verdict.Kind)] = [
+            ("version_placeholder", "Demo-{version}.zip", "v", "v1.2.0", ["Demo-1.2.0.zip"], .eligible("Demo-1.2.0.zip")),
+            ("tag_placeholder", "Demo-{tag}.zip", "v", "v1.2.0", ["Demo-v1.2.0.zip"], .eligible("Demo-v1.2.0.zip")),
+            ("both_placeholders", "{tag}_{version}.zip", "app-v", "app-v2.0.0", ["app-v2.0.0_2.0.0.zip"], .eligible("app-v2.0.0_2.0.0.zip")),
+            ("bare_tag_prefix", "Demo-{version}.zip", "", "1.1", ["Demo-1.1.zip"], .eligible("Demo-1.1.zip")),
+            ("version_text_is_tag_text_not_normalized", "Demo-{version}.zip", "v", "v1.2", ["Demo-1.2.0.zip"], .missing("Demo-1.2.zip")),
+            ("other_releases_asset_not_accepted", "Demo-{version}.zip", "v", "v1.2.0", ["Demo-1.1.0.zip"], .missing("Demo-1.2.0.zip")),
+            ("picks_matching_arch_among_several", "Demo-{version}-arm64.zip", "v", "v1.2.0",
+             ["Demo-1.2.0-x86_64.zip", "Demo-1.2.0-arm64.zip"], .eligible("Demo-1.2.0-arm64.zip")),
+            ("literal_name_unchanged", "Demo.zip", "v", "v1.2.0", ["Demo-1.2.0.zip", "Demo.zip"], .eligible("Demo.zip")),
+        ]
+        for tc in cases {
+            let c = UpdaterConfiguration(repository: "o/r", assetName: tc.template, tagPrefix: tc.prefix)
+            let release = rel(tc.tag, assets: tc.assets.map { asset($0) })
+            let got = ReleaseSelector.evaluate([release], configuration: c)[0].verdict.kind
+            XCTAssertEqual(got, tc.want, "\(tc.name): template=\(tc.template) tag=\(tc.tag) assets=\(tc.assets)")
+        }
+    }
+}
+
+private extension ReleaseSelector.Verdict {
+    enum Kind: Equatable { case eligible(String), missing(String), other }
+
+    var kind: Kind {
+        switch self {
+        case .eligible(_, let asset): return .eligible(asset.name)
+        case .missingAsset(let expected): return .missing(expected)
+        default: return .other
+        }
     }
 }
 

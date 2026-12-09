@@ -9,7 +9,8 @@ USAGE
 
 OPTIONS
   --repo OWNER/NAME     Repository that publishes the releases (required)
-  --asset NAME.zip      Asset file name the app downloads (required)
+  --asset NAME.zip      Asset file name the app downloads (required); may contain
+                        {version} or {tag}, e.g. 'MyApp-{version}.zip'
   --tag-prefix TEXT     Text before the version in tags (default: v)
   --prereleases         Also consider pre-releases
   --bundle-id ID        Bundle identifier the app inside the zip must have
@@ -60,13 +61,13 @@ func ok(_ s: String) { print("  ✓ \(s)") }
 func fail(_ s: String) { print("  ✗ \(s)") }
 func note(_ s: String) { print("    \(s)") }
 
-func describe(_ verdict: ReleaseSelector.Verdict, prefix: String, asset: String) -> String {
+func describe(_ verdict: ReleaseSelector.Verdict, prefix: String) -> String {
     switch verdict {
     case .eligible(let version, _): return "eligible (version \(version))"
     case .draft: return "skipped: draft"
     case .prerelease: return "skipped: pre-release (use --prereleases to include)"
     case .tagIsNotAVersion: return "skipped: tag is not \"\(prefix)\" followed by a version like 1.2.3"
-    case .missingAsset: return "skipped: no asset named \(asset)"
+    case .missingAsset(let expected): return "skipped: no asset named \(expected)"
     }
 }
 
@@ -90,7 +91,7 @@ func run(_ options: Options) async -> Int32 {
     }
     ok("read \(releases.count) release(s)")
     for (release, verdict) in ReleaseSelector.evaluate(releases, configuration: config).prefix(15) {
-        note("\(release.tagName): \(describe(verdict, prefix: options.tagPrefix, asset: asset))")
+        note("\(release.tagName): \(describe(verdict, prefix: options.tagPrefix))")
     }
 
     print("\nNewest eligible release")

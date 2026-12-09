@@ -9,6 +9,9 @@ public struct UpdaterConfiguration: Sendable {
     public var repository: String
     /// File name of the zip asset to download, for example `MyApp.zip`.
     /// Defaults to the app's `CFBundleExecutable` + `.zip`.
+    ///
+    /// For file names that change with every release, use `{version}` (the tag without `tagPrefix`)
+    /// or `{tag}` (the whole tag): `"MyApp-{version}.zip"` matches `MyApp-1.2.0.zip` in release `v1.2.0`.
     public var assetName: String
     /// Text before the version number in the tag. `"v"` matches `v1.2.3`; use `""` for bare `1.2.3` tags,
     /// or something like `"myapp-v"` when one repository publishes several products.
@@ -42,8 +45,21 @@ public struct UpdaterConfiguration: Sendable {
         guard !assetName.contains("/"), assetName != ".", assetName != ".." else {
             throw UpdaterError.invalidConfiguration("assetName must be a plain file name, got \"\(assetName)\"")
         }
+        let withoutPlaceholders = Self.placeholders.reduce(assetName) { $0.replacingOccurrences(of: $1, with: "") }
+        guard !withoutPlaceholders.contains("{"), !withoutPlaceholders.contains("}") else {
+            throw UpdaterError.invalidConfiguration("assetName \"\(assetName)\" has an unknown placeholder; use {version} or {tag}")
+        }
         guard maxPages >= 1 else { throw UpdaterError.invalidConfiguration("maxPages must be at least 1") }
         return self
+    }
+
+    private static let placeholders = ["{version}", "{tag}"]
+
+    /// `assetName` with `{version}` and `{tag}` filled in for a tag that starts with `tagPrefix`.
+    func assetName(forTag tag: String) -> String {
+        assetName
+            .replacingOccurrences(of: "{version}", with: String(tag.dropFirst(tagPrefix.count)))
+            .replacingOccurrences(of: "{tag}", with: tag)
     }
 
     func version(fromTag tag: String) -> SemanticVersion? {
