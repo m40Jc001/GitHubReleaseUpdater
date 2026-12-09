@@ -3,6 +3,11 @@
 **让不在 Mac App Store 上架的 macOS app 直接从 GitHub Releases 自动更新。不需要苹果开发者帐号、不需要公证、不需要 appcast、不需要签名密钥。**
 一个小巧的 Swift Package，可以代替 Sparkle，适合 ad-hoc 签名或 Developer ID 签名的 app、菜单栏小工具，以及在 GitHub Releases 上发 `.zip` 的个人项目。
 
+[![CI](https://github.com/m40Jc001/GitHubReleaseUpdater/actions/workflows/ci.yml/badge.svg)](https://github.com/m40Jc001/GitHubReleaseUpdater/actions/workflows/ci.yml)
+[![Swift versions](https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages%2Fm40Jc001%2FGitHubReleaseUpdater%2Fbadge%3Ftype%3Dswift-versions)](https://swiftpackageindex.com/m40Jc001/GitHubReleaseUpdater)
+[![Platforms](https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages%2Fm40Jc001%2FGitHubReleaseUpdater%2Fbadge%3Ftype%3Dplatforms)](https://swiftpackageindex.com/m40Jc001/GitHubReleaseUpdater)
+[![License: MIT](https://img.shields.io/badge/License-MIT-lightgrey.svg)](LICENSE)
+
 [English](README.md)
 
 <p align="center"><img src="docs/images/update-flow.gif" width="560" alt="菜单显示「Update to 1.0.1」，用户确认后 app 以 1.0.1 重新启动"></p>
@@ -90,9 +95,14 @@ sha256 `digest` 是 GitHub 上传附件时自动生成的，你什么都不用�
 
 ### 3. 用 `updater-doctor` 检查 release
 
+下载预编译的 universal 二进制（Apple 芯片和 Intel 都能跑，macOS 12+）：
+
 ```sh
-swift run updater-doctor --repo you/YourApp --asset YourApp.zip --bundle-id com.you.YourApp --download
+curl -fsSL https://github.com/m40Jc001/GitHubReleaseUpdater/releases/latest/download/updater-doctor-macos-universal.tar.gz | tar xz
+./updater-doctor --repo you/YourApp --asset YourApp.zip --bundle-id com.you.YourApp --download
 ```
+
+这个二进制没有经过公证。像上面这样用 `curl` 下载可以直接运行；如果是用浏览器下载的，先执行 `xattr -d com.apple.quarantine updater-doctor` 去掉隔离标记。在本仓库的 clone 里，也可以用 `swift run updater-doctor --repo you/YourApp --asset YourApp.zip --bundle-id com.you.YourApp --download`。
 
 最常见的错误是 tag 改了版本号、`CFBundleShortVersionString` 却忘了改，这会让每个用户的更新都失败。doctor 会直接指出来。
 
@@ -100,7 +110,7 @@ swift run updater-doctor --repo you/YourApp --asset YourApp.zip --bundle-id com.
 
 **更新后用户要重新授权吗？** ad-hoc 签名的 app 可能要。macOS 把辅助功能、屏幕录制、麦克风这些权限绑在代码签名上，而 ad-hoc 签名每次编译都会变，所以更新后系统可能会再问一次。有 Developer ID 签名的 app 不受影响。
 
-**能用在 SwiftUI 吗？** 可以。在 `NSApplicationDelegateAdaptor` 里建一次 `UpdateController`，调用 `start()`，再用 `Button("检查更新…") { updates.checkForUpdates() }`。想在自己的界面显示状态，设 `updates.onStateChange` 或读 `updates.state`。
+**能用在 SwiftUI 吗？** 可以。在 `NSApplicationDelegateAdaptor` 里建一次 `UpdateController`，调用 `start()`，再用 `Button("检查更新…") { updates.checkForUpdates() }`。想在自己的界面显示状态，设 `updates.onStateChange` 或读 `updates.state`。完整写法见 [`Examples/SwiftUIDemo`](Examples/SwiftUIDemo)。
 
 **有 Developer ID 签名的 app 能用吗？** 能。更新包必须满足已安装 app 的 designated requirement，实际上就是同一个团队、同一种证书。在 ad-hoc 签名里手填一个 Team ID 是过不了的。
 
@@ -134,6 +144,14 @@ swift run updater-doctor --repo you/YourApp --asset YourApp.zip --bundle-id com.
 ## 示例
 
 [`Examples/MenuBarDemo`](Examples/MenuBarDemo) 是一个完整的菜单栏 app。`./build-app.sh 1.0.0` 会编出 ad-hoc 签名的 `MenuBarDemo.app` 和 release 用的 zip。
+
+[`Examples/SwiftUIDemo`](Examples/SwiftUIDemo) 是普通窗口的 SwiftUI 版：`UpdateController` 放在 `NSApplicationDelegateAdaptor` 里，「Check for Updates…」在 app 菜单中，再用一个小小的 `ObservableObject` 把更新状态和自动检查开关显示在界面上。
+
+## 参与贡献
+
+欢迎提 issue 和 PR。提交前请先跑 `swift test`，详见 [CONTRIBUTING.md](CONTRIBUTING.md)。使用上的问题或想分享你接入的 app，请到 [Discussions](https://github.com/m40Jc001/GitHubReleaseUpdater/discussions)。安全问题请走[私下报告](https://github.com/m40Jc001/GitHubReleaseUpdater/security/advisories/new)。
+
+如果这个库帮你省下了自己写更新器的时间，点个 ⭐ 能让更多人找到它。
 
 ## 授权
 

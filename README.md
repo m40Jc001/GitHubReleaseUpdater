@@ -3,8 +3,9 @@
 **Auto-update (self-update) for macOS apps distributed outside the Mac App Store, straight from GitHub Releases. No Apple Developer account, no notarization required, no appcast, no signing keys.**
 A small Swift package and Sparkle alternative for ad-hoc signed or Developer ID signed apps, menu bar apps, and side projects that ship a `.zip` on GitHub Releases.
 
-[![Swift 5.9+](https://img.shields.io/badge/Swift-5.9%2B-orange.svg)](https://swift.org)
-[![macOS 12+](https://img.shields.io/badge/macOS-12%2B-blue.svg)](https://developer.apple.com/macos/)
+[![CI](https://github.com/m40Jc001/GitHubReleaseUpdater/actions/workflows/ci.yml/badge.svg)](https://github.com/m40Jc001/GitHubReleaseUpdater/actions/workflows/ci.yml)
+[![Swift versions](https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages%2Fm40Jc001%2FGitHubReleaseUpdater%2Fbadge%3Ftype%3Dswift-versions)](https://swiftpackageindex.com/m40Jc001/GitHubReleaseUpdater)
+[![Platforms](https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages%2Fm40Jc001%2FGitHubReleaseUpdater%2Fbadge%3Ftype%3Dplatforms)](https://swiftpackageindex.com/m40Jc001/GitHubReleaseUpdater)
 [![SwiftPM](https://img.shields.io/badge/SwiftPM-compatible-brightgreen.svg)](https://swift.org/package-manager/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-lightgrey.svg)](LICENSE)
 
@@ -126,9 +127,14 @@ To automate releases with GitHub Actions, start from the ready-to-edit workflow 
 
 ### 3. Check the release with `updater-doctor`
 
+Download the prebuilt universal binary (Apple silicon and Intel, macOS 12+) and run it:
+
 ```sh
-swift run updater-doctor --repo you/YourApp --asset YourApp.zip --bundle-id com.you.YourApp --download
+curl -fsSL https://github.com/m40Jc001/GitHubReleaseUpdater/releases/latest/download/updater-doctor-macos-universal.tar.gz | tar xz
+./updater-doctor --repo you/YourApp --asset YourApp.zip --bundle-id com.you.YourApp --download
 ```
+
+The binary is not notarized. Downloaded with `curl` as above it runs as is; if you download the archive in a browser, clear the quarantine flag first: `xattr -d com.apple.quarantine updater-doctor`. From a clone of this repository, `swift run updater-doctor --repo you/YourApp --asset YourApp.zip --bundle-id com.you.YourApp --download` does the same.
 
 Example output:
 
@@ -211,7 +217,7 @@ Yes. If the installed app is signed with a Team ID, an update is only installed 
 
 ### Does it work with SwiftUI?
 
-Yes. Create the `UpdateController` once (for example in an `NSApplicationDelegateAdaptor`), call `start()`, and use `Button("Check for Updates…") { updates.checkForUpdates() }`. To show the state in your own views, set `updates.onStateChange` or read `updates.state`.
+Yes. Create the `UpdateController` once (for example in an `NSApplicationDelegateAdaptor`), call `start()`, and use `Button("Check for Updates…") { updates.checkForUpdates() }`. To show the state in your own views, set `updates.onStateChange` or read `updates.state`. [`Examples/SwiftUIDemo`](Examples/SwiftUIDemo) shows the whole setup.
 
 ### Can I use it in a sandboxed or Mac App Store app?
 
@@ -250,6 +256,8 @@ The repository includes [`llms.txt`](llms.txt), a compact description of the API
 
 [`Examples/MenuBarDemo`](Examples/MenuBarDemo) is a complete menu bar app. `./build-app.sh 1.0.0` builds an ad-hoc signed `MenuBarDemo.app` and the release zip.
 
+[`Examples/SwiftUIDemo`](Examples/SwiftUIDemo) is the same for a SwiftUI app with a regular window: `UpdateController` lives in an `NSApplicationDelegateAdaptor`, "Check for Updates…" sits in the app menu, and a small `ObservableObject` wrapper shows the live update state and the automatic-check toggle.
+
 ## Requirements
 
 - macOS 12 or later
@@ -259,7 +267,7 @@ The repository includes [`llms.txt`](llms.txt), a compact description of the API
 
 ## Contributing
 
-Issues and pull requests are welcome. Run `swift test` before sending a change; the tests build real zips and ad-hoc signed apps, so they need macOS.
+Issues and pull requests are welcome. Run `swift test` before sending a change; the tests build real zips and ad-hoc signed apps, so they need macOS. See [CONTRIBUTING.md](CONTRIBUTING.md). Questions and "I added it to my app" posts go to [Discussions](https://github.com/m40Jc001/GitHubReleaseUpdater/discussions); security problems to a [private report](SECURITY.md).
 
 If this package saved you from writing your own updater, a ⭐ helps other people find it.
 

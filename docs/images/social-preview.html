@@ -1,0 +1,144 @@
+<!doctype html>
+<!-- Render: open this file at 1280x640 and screenshot, e.g.
+     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless --hide-scrollbars \
+       --force-device-scale-factor=1 --window-size=1280,640 \
+       --screenshot=social-preview.png "file://$PWD/social-preview.html" -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>GitHubReleaseUpdater social preview</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1280px; height: 640px; overflow: hidden; }
+  body {
+    position: relative;
+    background:
+      radial-gradient(900px 520px at 88% 30%, rgba(48, 120, 255, 0.22), transparent 62%),
+      radial-gradient(700px 500px at 0% 100%, rgba(52, 199, 89, 0.10), transparent 60%),
+      linear-gradient(160deg, #1a1d26 0%, #12141b 100%);
+    color: #f5f6f8;
+    font-family: -apple-system, "SF Pro Display", "Helvetica Neue", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  body::before {
+    content: "";
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px);
+    background-size: 40px 40px;
+    mask-image: radial-gradient(ellipse at 70% 45%, #000 20%, transparent 75%);
+  }
+
+  .copy { position: absolute; left: 84px; top: 82px; width: 640px; }
+
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 10px;
+    font: 600 19px/1 "SF Mono", ui-monospace, Menlo, monospace;
+    color: #8fb6ff; letter-spacing: 0.02em;
+  }
+  .eyebrow .tag {
+    padding: 6px 10px; border-radius: 7px;
+    background: rgba(52, 199, 89, 0.16); color: #5fe08a;
+    border: 1px solid rgba(95, 224, 138, 0.35);
+  }
+
+  h1 {
+    margin-top: 22px;
+    font-size: 62px; font-weight: 800; letter-spacing: -0.035em; line-height: 1;
+    white-space: nowrap;
+  }
+  h1 .soft { color: #9aa6bd; }
+
+  .tagline {
+    margin-top: 20px;
+    font-size: 33px; font-weight: 600; line-height: 1.2; letter-spacing: -0.015em;
+    color: #d9dee8;
+  }
+  .tagline b { color: #fff; font-weight: 700; }
+
+  .hooks { margin-top: 30px; display: flex; flex-direction: column; gap: 12px; }
+  .hook {
+    display: flex; align-items: center; gap: 14px;
+    font-size: 27px; font-weight: 600; color: #fff; letter-spacing: -0.01em;
+  }
+  .hook i {
+    flex: none; width: 30px; height: 30px; border-radius: 50%;
+    background: #ff5f57; position: relative;
+    box-shadow: 0 0 0 4px rgba(255, 95, 87, 0.18);
+  }
+  .hook i::before, .hook i::after {
+    content: ""; position: absolute; left: 8px; top: 13.5px;
+    width: 14px; height: 3px; border-radius: 2px; background: #1a1d26;
+    transform: rotate(45deg);
+  }
+  .hook i::after { transform: rotate(-45deg); }
+
+  .code {
+    margin-top: 34px; display: inline-block;
+    padding: 16px 20px;
+    background: rgba(8, 10, 14, 0.72);
+    border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 12px;
+    font: 500 18px/1.5 "SF Mono", ui-monospace, Menlo, monospace;
+    color: #e6e9ef; white-space: pre;
+  }
+  .kw { color: #ff7ab2; } .ty { color: #6bdfff; } .st { color: #fc6a5d; } .fn { color: #67b7a4; }
+
+  .stage { position: absolute; right: 64px; top: 52px; width: 440px; height: 536px; }
+
+  .shot {
+    position: absolute; overflow: hidden;
+    background-image: url("update-flow.png");
+    background-repeat: no-repeat;
+    box-shadow: 0 30px 70px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.12);
+  }
+  /* Menu panel 1: source rect x36..604, y267..485 (568x218), scaled 0.64 */
+  .menu {
+    --s: 0.64;
+    left: 0; top: 0;
+    width: calc(568px * var(--s)); height: calc(218px * var(--s));
+    border-radius: 7px;
+    background-size: calc(1920px * var(--s)) calc(680px * var(--s));
+    background-position: calc(-36px * var(--s)) calc(-267px * var(--s));
+  }
+  /* Dialog panel 2: source rect x700..1220, y92..660 (520x568), scaled 0.70 */
+  .dialog {
+    --s: 0.70;
+    right: 0; bottom: 0;
+    width: calc(520px * var(--s)); height: calc(568px * var(--s));
+    border-radius: 13px;
+    background-size: calc(1920px * var(--s)) calc(680px * var(--s));
+    background-position: calc(-700px * var(--s)) calc(-92px * var(--s));
+  }
+  .badge {
+    position: absolute; left: -36px; top: 214px;
+    padding: 9px 14px; border-radius: 10px;
+    background: #1f2430; border: 1px solid rgba(95, 224, 138, 0.45);
+    font: 600 16px/1 "SF Mono", ui-monospace, Menlo, monospace; color: #5fe08a;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+  }
+</style>
+</head>
+<body>
+  <div class="copy">
+    <div class="eyebrow"><span class="tag">Swift</span> macOS 12+ · MIT · Sparkle alternative</div>
+    <h1>GitHub<span class="soft">Release</span>Updater</h1>
+    <p class="tagline">Auto-update for macOS apps,<br><b>straight from GitHub Releases.</b></p>
+    <div class="hooks">
+      <div class="hook"><i></i>No Apple Developer ID</div>
+      <div class="hook"><i></i>No appcast</div>
+      <div class="hook"><i></i>No signing keys</div>
+    </div>
+    <div class="code"><span class="kw">let</span> updates = <span class="ty">UpdateController</span>(configuration:
+    .<span class="fn">init</span>(repository: <span class="st">"you/YourApp"</span>))
+updates.<span class="fn">start</span>()</div>
+  </div>
+
+  <div class="stage">
+    <div class="shot menu"></div>
+    <div class="shot dialog"></div>
+    <div class="badge">sha256 ✓ verified</div>
+  </div>
+</body>
+</html>

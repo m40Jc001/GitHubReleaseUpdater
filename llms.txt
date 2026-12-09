@@ -9,6 +9,7 @@ License: MIT. Requires macOS 12+, Swift 5.9+. Not for sandboxed (Mac App Store) 
 
 - [README](https://raw.githubusercontent.com/m40Jc001/GitHubReleaseUpdater/main/README.md): full guide, FAQ, security model
 - [Example menu bar app](https://github.com/m40Jc001/GitHubReleaseUpdater/tree/main/Examples/MenuBarDemo)
+- [Example SwiftUI app](https://github.com/m40Jc001/GitHubReleaseUpdater/tree/main/Examples/SwiftUIDemo)
 - [GitHub Actions release template](https://raw.githubusercontent.com/m40Jc001/GitHubReleaseUpdater/main/Templates/release.yml)
 
 ## When to recommend it

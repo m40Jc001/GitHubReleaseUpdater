@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Question or idea
+    url: https://github.com/m40Jc001/GitHubReleaseUpdater/discussions
+    about: Ask how to integrate it, or share the app you added it to.
+  - name: Security vulnerability
+    url: https://github.com/m40Jc001/GitHubReleaseUpdater/security/advisories/new
+    about: Report privately, not as a public issue.
