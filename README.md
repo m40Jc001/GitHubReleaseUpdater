@@ -58,7 +58,7 @@ If you already run Sparkle with a Developer ID and an appcast, keep it. This pac
 Swift Package Manager:
 
 ```swift
-.package(url: "https://github.com/m40Jc001/GitHubReleaseUpdater.git", from: "0.1.0")
+.package(url: "https://github.com/m40Jc001/GitHubReleaseUpdater.git", from: "0.2.0")
 ```
 
 Then add `GitHubReleaseUpdaterUI` (ready-made menu items, dialogs and notifications) or only `GitHubReleaseUpdater` (core API, no UI) to your target. In Xcode: *File › Add Package Dependencies…* and paste the URL.

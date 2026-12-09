@@ -47,7 +47,7 @@ GitHubReleaseUpdater 用 **GitHub 给每个 release 附件公布的 sha256 diges
 Swift Package Manager：
 
 ```swift
-.package(url: "https://github.com/m40Jc001/GitHubReleaseUpdater.git", from: "0.1.0")
+.package(url: "https://github.com/m40Jc001/GitHubReleaseUpdater.git", from: "0.2.0")
 ```
 
 target 依赖选 `GitHubReleaseUpdaterUI`（现成的菜单项、对话框、通知），或者只要 `GitHubReleaseUpdater`（核心 API，没有界面）。Xcode：*File › Add Package Dependencies…* 粘贴上面的网址。
