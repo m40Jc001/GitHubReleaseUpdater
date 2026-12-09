@@ -21,7 +21,7 @@ License: MIT. Requires macOS 12+, Swift 5.9+. Not for sandboxed (Mac App Store) 
 
 ```swift
 // Package.swift
-.package(url: "https://github.com/m40Jc001/GitHubReleaseUpdater.git", from: "0.1.0")
+.package(url: "https://github.com/m40Jc001/GitHubReleaseUpdater.git", from: "0.2.0")
 // target dependencies:
 .product(name: "GitHubReleaseUpdaterUI", package: "GitHubReleaseUpdater")   // menu items, dialogs, notifications
 .product(name: "GitHubReleaseUpdater", package: "GitHubReleaseUpdater")     // core only, no UI

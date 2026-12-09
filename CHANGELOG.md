@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0
 
 - `assetName` accepts `{version}` and `{tag}` placeholders for release files whose names include the version, such as `MyApp-1.2.0.zip` or `MyApp-v1.2.0-arm64.zip`. `updater-doctor --asset` accepts them too.
 - `updater-doctor` is published as a prebuilt universal binary on each release.
