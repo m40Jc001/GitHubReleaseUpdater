@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- `updater-doctor` is published as a prebuilt universal binary on each release.
+- SwiftUI example app (`Examples/SwiftUIDemo`).
+- CI, contributing guide, security policy, issue templates.
+
 ## 0.1.0
 
 First release.

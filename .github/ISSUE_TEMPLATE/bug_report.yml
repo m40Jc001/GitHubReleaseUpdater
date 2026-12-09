@@ -1,0 +1,47 @@
+name: Bug report
+description: An update fails, installs the wrong thing, or the UI misbehaves
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you expected, what happened instead, and the error message shown to the user or logged as `[GitHubReleaseUpdater]`.
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: updater-doctor output
+      description: "Output of `updater-doctor --repo OWNER/NAME --asset YourApp.zip --bundle-id ID --download`, if the problem involves a release."
+      render: text
+  - type: textarea
+    id: config
+    attributes:
+      label: Configuration
+      description: Your `UpdaterConfiguration` / `UpdateController` setup.
+      render: swift
+  - type: input
+    id: version
+    attributes:
+      label: GitHubReleaseUpdater version
+      placeholder: 0.1.0
+    validations:
+      required: true
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version and CPU
+      placeholder: macOS 15.2, Apple silicon
+    validations:
+      required: true
+  - type: dropdown
+    id: signing
+    attributes:
+      label: How the app is signed
+      options:
+        - Ad-hoc (codesign -s -)
+        - Developer ID
+        - Not sure
+    validations:
+      required: true
