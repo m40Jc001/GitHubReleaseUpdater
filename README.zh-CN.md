@@ -85,7 +85,7 @@ gh release create v1.2.0 YourApp.zip --notes "更新内容"
 | 规范 | 默认值 | 怎么改 |
 |---|---|---|
 | tag 是前缀加版本号 | `v1.2.0`（也接受 `v1.2`、`v1.2.0-beta.1`） | `tagPrefix: ""` 用 `1.2.0`；一个仓库放多个 app 时用 `tagPrefix: "myapp-v"` |
-| 附件文件名 | `<CFBundleExecutable>.zip`，通常就是 `<App 名>.zip` | `assetName: "Whatever.zip"` |
+| 附件文件名 | `<CFBundleExecutable>.zip`，通常就是 `<App 名>.zip` | `assetName: "Whatever.zip"`；文件名每版都不同时用 `{version}` 或 `{tag}`：`"YourApp-{version}.zip"` 对应 `YourApp-1.2.0.zip` |
 | zip 里恰好一个 `.app` | 放在最外层，或一层文件夹里 | — |
 | bundle id 和已安装的 app 相同 | 必须 | — |
 | `CFBundleShortVersionString` 等于 tag 的版本 | 必须，预发布版也要带上 `-beta.1` | — |

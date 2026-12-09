@@ -81,14 +81,15 @@ final class InstallTests: XCTestCase {
     }
     override func tearDownWithError() throws { try? FileManager.default.removeItem(at: dir) }
 
-    private func updater(appURL: URL? = nil) -> GitHubUpdater {
-        let config = UpdaterConfiguration(repository: "o/r", assetName: "Demo.zip")
+    private func updater(appURL: URL? = nil, assetName: String = "Demo.zip") -> GitHubUpdater {
+        let config = UpdaterConfiguration(repository: "o/r", assetName: assetName)
         return GitHubUpdater(configuration: config, appURL: appURL ?? installed, bundleIdentifier: "com.example.demo",
                              client: GitHubReleaseClient(configuration: config, session: URLSession(configuration: MockURLProtocol.configuration)),
                              downloadConfiguration: MockURLProtocol.configuration)
     }
 
-    private func publish(version: String, bundleID: String = "com.example.demo") throws -> AvailableUpdate {
+    private func publish(version: String, bundleID: String = "com.example.demo",
+                         uploadedName: String = "Demo.zip", configuredName: String = "Demo.zip") throws -> AvailableUpdate {
         let staging = dir.appendingPathComponent("release-\(UUID().uuidString)/Demo", isDirectory: true)
         try FileManager.default.createDirectory(at: staging, withIntermediateDirectories: true)
         try Fixture.makeApp(in: staging, bundleID: bundleID, version: version)
@@ -97,7 +98,7 @@ final class InstallTests: XCTestCase {
         let sha = try Fixture.sha(zip)
         let releases = """
         [{"tag_name":"v\(version)","draft":false,"prerelease":false,"body":"notes","html_url":"https://github.com/o/r/releases/tag/v\(version)",
-          "assets":[{"name":"Demo.zip","browser_download_url":"\(assetURL.absoluteString)","size":\(try Data(contentsOf: zip).count),"digest":"sha256:\(sha)"}]}]
+          "assets":[{"name":"\(uploadedName)","browser_download_url":"\(assetURL.absoluteString)","size":\(try Data(contentsOf: zip).count),"digest":"sha256:\(sha)"}]}]
         """
         MockURLProtocol.set([
             "https://api.github.com/repos/o/r/releases?per_page=100&page=1": .data(status: 200, body: Data(releases.utf8)),
@@ -105,7 +106,7 @@ final class InstallTests: XCTestCase {
         ])
         return try XCTUnwrap(ReleaseSelector.latest(
             from: try JSONDecoder.snake.decode([GitHubRelease].self, from: Data(releases.utf8)),
-            configuration: UpdaterConfiguration(repository: "o/r", assetName: "Demo.zip")))
+            configuration: UpdaterConfiguration(repository: "o/r", assetName: configuredName)))
     }
 
     private func leftovers() throws -> [String] {
@@ -128,6 +129,16 @@ final class InstallTests: XCTestCase {
     func test_install_replaces_app_and_cleans_up() async throws {
         let update = try publish(version: "1.1.0")
         try await updater().install(update)
+        XCTAssertEqual(try updater().installedVersion(), SemanticVersion("1.1.0"))
+        XCTAssertEqual(try leftovers(), [], "work folder removed")
+    }
+
+    func test_versioned_asset_name_is_found_and_installed() async throws {
+        _ = try publish(version: "1.1.0", uploadedName: "Demo-1.1.0.zip", configuredName: "Demo-{version}.zip")
+        let u = updater(assetName: "Demo-{version}.zip")
+        let checked = try await u.checkForUpdate()
+        let update = try XCTUnwrap(checked)
+        try await u.install(update)
         XCTAssertEqual(try updater().installedVersion(), SemanticVersion("1.1.0"))
         XCTAssertEqual(try leftovers(), [], "work folder removed")
     }

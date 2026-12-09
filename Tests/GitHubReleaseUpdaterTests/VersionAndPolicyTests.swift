@@ -103,6 +103,23 @@ final class ConfigurationTests: XCTestCase {
         }
     }
 
+    func test_asset_name_placeholder_validation() {
+        let cases: [(name: String, assetName: String, valid: Bool)] = [
+            ("literal", "Demo.zip", true),
+            ("version", "Demo-{version}.zip", true),
+            ("tag", "Demo-{tag}-arm64.zip", true),
+            ("both", "{tag}-{version}.zip", true),
+            ("unknown_placeholder", "Demo-{ver}.zip", false),
+            ("unclosed_brace", "Demo-{version.zip", false),
+            ("stray_closing_brace", "Demo}.zip", false),
+            ("placeholder_with_slash", "{tag}/Demo.zip", false),
+        ]
+        for tc in cases {
+            let config = UpdaterConfiguration(repository: "o/r", assetName: tc.assetName)
+            XCTAssertEqual((try? config.validated()) != nil, tc.valid, "\(tc.name): assetName=\(tc.assetName)")
+        }
+    }
+
     func test_tag_prefix_controls_version_extraction() {
         let cases: [(name: String, prefix: String, tag: String, want: String?)] = [
             ("default_v", "v", "v1.2.3", "1.2.3"),

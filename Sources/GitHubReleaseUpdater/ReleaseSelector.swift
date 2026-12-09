@@ -35,7 +35,7 @@ package enum ReleaseSelector {
         case draft
         case prerelease
         case tagIsNotAVersion
-        case missingAsset
+        case missingAsset(expected: String)
     }
 
     /// Why each release is or is not a candidate. `updater-doctor` prints this list.
@@ -45,7 +45,8 @@ package enum ReleaseSelector {
             if release.prerelease && !configuration.includePrereleases { return (release, .prerelease) }
             guard let version = configuration.version(fromTag: release.tagName) else { return (release, .tagIsNotAVersion) }
             if version.isPrerelease && !configuration.includePrereleases { return (release, .prerelease) }
-            guard let asset = release.assets.first(where: { $0.name == configuration.assetName }) else { return (release, .missingAsset) }
+            let expected = configuration.assetName(forTag: release.tagName)
+            guard let asset = release.assets.first(where: { $0.name == expected }) else { return (release, .missingAsset(expected: expected)) }
             return (release, .eligible(version, asset))
         }
     }
