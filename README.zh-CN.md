@@ -147,6 +147,12 @@ curl -fsSL https://github.com/m40Jc001/GitHubReleaseUpdater/releases/latest/down
 
 [`Examples/SwiftUIDemo`](Examples/SwiftUIDemo) 是普通窗口的 SwiftUI 版：`UpdateController` 放在 `NSApplicationDelegateAdaptor` 里，「Check for Updates…」在 app 菜单中，再用一个小小的 `ObservableObject` 把更新状态和自动检查开关显示在界面上。
 
+## 谁在用
+
+- [GUI4OCRMyPDF](https://github.com/pddd/GUI4OCRMyPDF)：OCRmyPDF 的 SwiftUI 图形界面（自动更新由 [@eduardomozart](https://github.com/eduardomozart) 接入）
+
+你的 app 也用了 GitHubReleaseUpdater？欢迎发 PR 加到这里。
+
 ## 参与贡献
 
 欢迎提 issue 和 PR。提交前请先跑 `swift test`，详见 [CONTRIBUTING.md](CONTRIBUTING.md)。使用上的问题或想分享你接入的 app，请到 [Discussions](https://github.com/m40Jc001/GitHubReleaseUpdater/discussions)。安全问题请走[私下报告](https://github.com/m40Jc001/GitHubReleaseUpdater/security/advisories/new)。
