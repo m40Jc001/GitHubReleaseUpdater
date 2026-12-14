@@ -95,12 +95,51 @@ final class PackageVerifierTests: XCTestCase {
         }
     }
 
+    private func nonSymlinkedWorkDirectory() throws -> URL {
+        let fm = FileManager.default
+        let packageRoot = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+        let buildDir = packageRoot.appendingPathComponent(".build", isDirectory: true)
+
+        var candidates: [URL] = []
+        if let caches = try? fm.url(for: .cachesDirectory, in: .userDomainMask, appropriateFor: nil, create: true) {
+            candidates.append(caches)
+        }
+        var isDirectory: ObjCBool = false
+        if fm.fileExists(atPath: buildDir.path, isDirectory: &isDirectory), isDirectory.boolValue {
+            candidates.append(buildDir)
+        }
+        candidates.append(packageRoot)
+
+        for parent in candidates {
+            let candidate = parent.resolvingSymlinksInPath()
+                .appendingPathComponent("GRU-dangling-\(UUID().uuidString)", isDirectory: true)
+            do {
+                try fm.createDirectory(at: candidate, withIntermediateDirectories: false)
+            } catch {
+                continue
+            }
+            let physicalPath: String?
+            if let rawPath = realpath(candidate.path, nil) {
+                defer { free(rawPath) }
+                physicalPath = String(cString: rawPath)
+            } else {
+                physicalPath = nil
+            }
+            if candidate.resolvingSymlinksInPath().path == candidate.path && physicalPath == candidate.path {
+                return candidate
+            }
+            try? fm.removeItem(at: candidate)
+        }
+        throw XCTSkip("No writable directory without ancestor symlinks available (tried Caches and package checkout)")
+    }
+
     /// Extracts outside `/var` and `/tmp`, which are themselves symlinks to `/private/...`: that is where
     /// apps live (`/Applications`), and there a filesystem-based symlink check silently accepts dangling links.
     func test_dangling_symlinks_pointing_outside_rejected() throws {
-        let caches = try FileManager.default.url(for: .cachesDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
-        let realWork = caches.appendingPathComponent("GRU-dangling-\(UUID().uuidString)", isDirectory: true)
-        try FileManager.default.createDirectory(at: realWork, withIntermediateDirectories: false)
+        let realWork = try nonSymlinkedWorkDirectory()
         defer { try? FileManager.default.removeItem(at: realWork) }
         XCTAssertEqual(realWork.resolvingSymlinksInPath().path, realWork.path, "precondition: no symlink above the work folder")
         let targets = [("absolute_missing", "/Users/nonexistent/Library/LaunchAgents/evil.plist"),

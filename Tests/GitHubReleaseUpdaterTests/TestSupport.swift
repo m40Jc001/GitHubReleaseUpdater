@@ -71,6 +71,9 @@ enum Fixture {
         team = sys.argv[2].encode() + b'\\0'
         for name in ('CodeDirectory', 'CodeRequirements-1'):
             path = os.path.join(sys.argv[1], 'Contents/_CodeSignature', name)
+            # codesign may emit only one CodeDirectory (no alternate slot).
+            if name == 'CodeRequirements-1' and not os.path.exists(path):
+                continue
             d = bytearray(open(path, 'rb').read())
             magic, length, version = struct.unpack('>III', d[0:12])
             assert magic == 0xfade0c02 and version == 0x20100, hex(version)
