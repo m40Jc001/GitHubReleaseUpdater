@@ -2,7 +2,8 @@
 
 ## Unreleased
 
-- Brazilian Portuguese (`pt-BR`) UI strings (`UpdaterStrings.brazilianPortuguese`, also selected by `.automatic`).
+- Brazilian Portuguese (`pt-BR`) UI strings (`UpdaterStrings.brazilianPortuguese`, also selected by `.automatic`). Thanks @eduardomozart (#5).
+- Test fixtures work with newer `codesign`, which may write a single CodeDirectory, and on machines where `~/Library/Caches` is not writable. Thanks @eduardomozart (#4).
 
 ## 0.2.0
 

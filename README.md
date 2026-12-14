@@ -258,6 +258,12 @@ The repository includes [`llms.txt`](llms.txt), a compact description of the API
 
 [`Examples/SwiftUIDemo`](Examples/SwiftUIDemo) is the same for a SwiftUI app with a regular window: `UpdateController` lives in an `NSApplicationDelegateAdaptor`, "Check for Updates…" sits in the app menu, and a small `ObservableObject` wrapper shows the live update state and the automatic-check toggle.
 
+## Used by
+
+- [GUI4OCRMyPDF](https://github.com/pddd/GUI4OCRMyPDF): a SwiftUI front end for OCRmyPDF (auto-update added by [@eduardomozart](https://github.com/eduardomozart))
+
+Shipping GitHubReleaseUpdater in your app? Open a pull request to add it here.
+
 ## Requirements
 
 - macOS 12 or later
