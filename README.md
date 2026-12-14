@@ -51,7 +51,7 @@ If you already run Sparkle with a Developer ID and an appcast, keep it. This pac
 - **No focus stealing**: background checks only add a dot to your menu bar icon, change the menu item to "Update to 1.2.0…", and post one notification. The dialog appears after the user clicks.
 - **Progress and confirmation**: "Downloading Update… 42%" in the menu, and "Updated to 1.2.0" after the relaunch.
 - **`updater-doctor`**: a command that checks your releases before your users hit a broken one.
-- English and Simplified Chinese UI strings included; every string can be replaced.
+- English, Simplified Chinese and Brazilian Portuguese UI strings included; every string can be replaced.
 
 ## Installation
 
@@ -187,7 +187,7 @@ UpdaterConfiguration(
 ```swift
 UpdateController(
     configuration: config,
-    strings: .automatic,                     // .english, .simplifiedChinese, or a preset with fields changed
+    strings: .automatic,                     // .english, .simplifiedChinese, .brazilianPortuguese, or a preset with fields changed
     relaunch: .reopenApp,                    // or .launchAgent(label: "com.you.agent") for login agents
     checkInterval: 24 * 3600
 )

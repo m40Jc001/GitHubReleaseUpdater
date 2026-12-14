@@ -13,6 +13,6 @@ let package = Package(
         .target(name: "GitHubReleaseUpdater"),
         .target(name: "GitHubReleaseUpdaterUI", dependencies: ["GitHubReleaseUpdater"]),
         .executableTarget(name: "updater-doctor", dependencies: ["GitHubReleaseUpdater"]),
-        .testTarget(name: "GitHubReleaseUpdaterTests", dependencies: ["GitHubReleaseUpdater"]),
+        .testTarget(name: "GitHubReleaseUpdaterTests", dependencies: ["GitHubReleaseUpdater", "GitHubReleaseUpdaterUI"]),
     ]
 )

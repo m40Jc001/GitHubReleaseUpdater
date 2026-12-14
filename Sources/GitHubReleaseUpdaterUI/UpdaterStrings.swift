@@ -1,6 +1,6 @@
 import Foundation
 
-/// Every text the update UI shows. Use `.english`, `.simplifiedChinese`, `.automatic`, or copy one and change the fields you need.
+/// Every text the update UI shows. Use `.english`, `.simplifiedChinese`, `.brazilianPortuguese`, `.automatic`, or copy one and change the fields you need.
 public struct UpdaterStrings: Sendable {
     public var checkForUpdates: String
     public var checking: String
@@ -81,9 +81,47 @@ public struct UpdaterStrings: Sendable {
         updatedNotificationBody: "新版本已经在运行了。"
     )
 
-    /// `.simplifiedChinese` when the app's preferred localization is Chinese, otherwise `.english`.
+    public static let brazilianPortuguese = UpdaterStrings(
+        checkForUpdates: "Verificar Atualizações…",
+        checking: "Verificando Atualizações…",
+        downloading: { "Baixando Atualização… \($0)%" },
+        installing: "Instalando Atualização…",
+        updateTo: { "Atualizar para \($0)…" },
+        versionLine: { "Versão \($0)" },
+        automaticallyCheck: "Verificar Atualizações Automaticamente",
+        updateAvailableTitle: { "\($0) \($1) está disponível" },
+        updateAvailableMessage: { "Você tem a versão \($0). A atualização tem \($1) e o app será reiniciado após a instalação." },
+        updateButton: "Atualizar",
+        laterButton: "Mais Tarde",
+        dontRemindButton: "Não me lembrar automaticamente",
+        upToDateTitle: "O app está atualizado",
+        upToDateMessage: { "A versão \($0) é a mais recente." },
+        checkFailedTitle: "Não foi possível verificar atualizações",
+        updateFailedTitle: "Falha na atualização",
+        updateFailedFooter: "Nada foi alterado; a versão atual continua instalada.",
+        okButton: "OK",
+        restartNeededTitle: "Reinicie para Concluir a Atualização",
+        restartNeededMessage: { "A versão \($0) foi instalada. Encerre e reabra o app para começar a usá-la." },
+        availableNotificationBody: { "Clique para atualizar ou escolha “Atualizar para \($0)…” no menu." },
+        updatedNotificationTitle: { "\($0) foi atualizado para \($1)" },
+        updatedNotificationBody: "A nova versão já está em execução."
+    )
+
+    /// `.simplifiedChinese` when the app's preferred localization is Chinese,
+    /// `.brazilianPortuguese` when it is Portuguese, otherwise `.english`.
     public static var automatic: UpdaterStrings {
         let language = Bundle.main.preferredLocalizations.first ?? Locale.preferredLanguages.first ?? "en"
-        return language.hasPrefix("zh") ? .simplifiedChinese : .english
+        return forLanguage(language)
+    }
+
+    static func forLanguage(_ language: String) -> UpdaterStrings {
+        let normalized = language.lowercased().replacingOccurrences(of: "_", with: "-")
+        if normalized == "zh" || normalized.hasPrefix("zh-") {
+            return .simplifiedChinese
+        }
+        if normalized == "pt" || normalized.hasPrefix("pt-") {
+            return .brazilianPortuguese
+        }
+        return .english
     }
 }

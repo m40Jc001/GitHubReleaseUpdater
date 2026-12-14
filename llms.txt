@@ -62,7 +62,7 @@ Errors are `UpdaterError` (LocalizedError).
 - `includePrereleases: Bool` – default false.
 - `maxPages: Int` – default 10 pages of 100 releases.
 
-UpdateController init also takes `strings:` (`.automatic`, `.english`, `.simplifiedChinese`, custom `UpdaterStrings`), `relaunch:` (`.reopenApp` default, `.launchAgent(label:)` for apps run by a LaunchAgent), `checkInterval:` (seconds, default 86400).
+UpdateController init also takes `strings:` (`.automatic`, `.english`, `.simplifiedChinese`, `.brazilianPortuguese`, custom `UpdaterStrings`), `relaunch:` (`.reopenApp` default, `.launchAgent(label:)` for apps run by a LaunchAgent), `checkInterval:` (seconds, default 86400).
 Properties: `alertIcon`, `log`, `onUpdated`, `onStateChange`, `automaticallyChecksForUpdates`, `state`.
 If the app sets its own UNUserNotificationCenter delegate: `updates.start(handleNotificationClicks: false)` and forward responses to `updates.handleNotificationResponse(_:)`.
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Brazilian Portuguese (`pt-BR`) UI strings (`UpdaterStrings.brazilianPortuguese`, also selected by `.automatic`).
+
 ## 0.2.0
 
 - `assetName` accepts `{version}` and `{tag}` placeholders for release files whose names include the version, such as `MyApp-1.2.0.zip` or `MyApp-v1.2.0-arm64.zip`. `updater-doctor --asset` accepts them too.
