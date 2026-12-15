@@ -42,17 +42,22 @@ package struct GitHubReleaseClient: Sendable {
     package let configuration: UpdaterConfiguration
     private let token: String?
     private let session: URLSession
+    private let pins: RepositoryPins?
 
     /// - Parameter token: Optional GitHub token, only for tools such as `updater-doctor`.
     ///   Never ship a token inside an app.
-    package init(configuration: UpdaterConfiguration, token: String? = nil, session: URLSession = .shared) {
+    /// - Parameter pins: Where the repository ID seen on first use is remembered. nil skips the check.
+    package init(configuration: UpdaterConfiguration, token: String? = nil, session: URLSession = .shared,
+                 pins: RepositoryPins? = nil) {
         self.configuration = configuration
         self.token = token
         self.session = session
+        self.pins = pins
     }
 
     package func allReleases() async throws -> [GitHubRelease] {
         let config = try configuration.validated()
+        if let pins { try pins.verify(repository: config.repository, id: try await fetchRepositoryID()) }
         return try await Self.paginate(maxPages: config.maxPages, pageSize: Self.pageSize) { page, size in
             try await fetchPage(page, pageSize: size)
         }
@@ -72,6 +77,26 @@ package struct GitHubReleaseClient: Sendable {
 
     func fetchPage(_ page: Int, pageSize: Int) async throws -> [GitHubRelease] {
         let url = URL(string: "https://api.github.com/repos/\(configuration.repository)/releases?per_page=\(pageSize)&page=\(page)")!
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        return try decoder.decode([GitHubRelease].self, from: try await get(url))
+    }
+
+    func fetchRepositoryID() async throws -> Int {
+        let url = URL(string: "https://api.github.com/repos/\(configuration.repository)")!
+        struct Repository: Decodable { let id: Int }
+        let data = try await get(url)
+        let id: Int
+        do {
+            id = try JSONDecoder().decode(Repository.self, from: data).id
+        } catch {
+            throw UpdaterError.untrustedURL("\(url.absoluteString) did not return a repository ID: \(error.localizedDescription)")
+        }
+        guard id > 0 else { throw UpdaterError.untrustedURL("\(url.absoluteString) returned repository ID \(id)") }
+        return id
+    }
+
+    private func get(_ url: URL) async throws -> Data {
         var request = URLRequest(url: url)
         request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
         request.setValue("2022-11-28", forHTTPHeaderField: "X-GitHub-Api-Version")
@@ -84,9 +109,7 @@ package struct GitHubReleaseClient: Sendable {
         guard let http = response as? HTTPURLResponse else { throw UpdaterError.http(status: -1, url: url.absoluteString) }
         if let limited = Self.rateLimit(http) { throw limited }
         guard http.statusCode == 200 else { throw UpdaterError.http(status: http.statusCode, url: url.absoluteString) }
-        let decoder = JSONDecoder()
-        decoder.keyDecodingStrategy = .convertFromSnakeCase
-        return try decoder.decode([GitHubRelease].self, from: data)
+        return data
     }
 
     static func rateLimit(_ response: HTTPURLResponse, now: Date = Date()) -> UpdaterError? {
@@ -96,5 +119,33 @@ package struct GitHubReleaseClient: Sendable {
         if let retryAfter { return .rateLimited(resetsAt: now.addingTimeInterval(retryAfter)) }
         let reset = response.value(forHTTPHeaderField: "X-RateLimit-Reset").flatMap(TimeInterval.init)
         return .rateLimited(resetsAt: reset.map(Date.init(timeIntervalSince1970:)))
+    }
+}
+
+/// Remembers the repository ID seen on the first check and refuses a different ID later.
+package struct RepositoryPins: @unchecked Sendable {
+    private let defaults: UserDefaults
+
+    package init(defaults: UserDefaults) {
+        self.defaults = defaults
+    }
+
+    func verify(repository: String, id: Int) throws {
+        let key = Self.key(for: repository)
+        guard let stored = defaults.object(forKey: key) else {
+            defaults.set(id, forKey: key)
+            return
+        }
+        guard let pinned = stored as? Int else {
+            throw UpdaterError.untrustedURL("the remembered ID of github.com/\(repository) is unreadable; remove the \(key) default to pin it again")
+        }
+        guard pinned == id else {
+            throw UpdaterError.untrustedURL("github.com/\(repository) is now repository ID \(id), but it was \(pinned) when this app first checked for updates; refusing updates from a different repository")
+        }
+    }
+
+    /// GitHub owner and repository names are case-insensitive.
+    static func key(for repository: String) -> String {
+        "GitHubReleaseUpdater.repositoryID." + repository.lowercased()
     }
 }

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Repository ID pinning: the first update check remembers the numeric ID of the configured repository in `UserDefaults`, and later checks refuse to read releases if `owner/name` now resolves to a different repository (for example, someone registered the name after the owner renamed or deleted the account). A rename keeps the ID, so updates continue. No code change is needed; `GitHubUpdater(configuration:defaults:)` takes the store, and `UpdateController` passes its own `defaults`. Each check makes one extra API request.
 - Brazilian Portuguese (`pt-BR`) UI strings (`UpdaterStrings.brazilianPortuguese`, also selected by `.automatic`). Thanks @eduardomozart (#5).
 - Test fixtures work with newer `codesign`, which may write a single CodeDirectory, and on machines where `~/Library/Caches` is not writable. Thanks @eduardomozart (#4).
 
