@@ -21,8 +21,10 @@ public final class GitHubUpdater: @unchecked Sendable {
     let client: GitHubReleaseClient
     let downloadConfiguration: URLSessionConfiguration
 
-    public convenience init(configuration: UpdaterConfiguration) {
-        self.init(configuration: configuration, appURL: Bundle.main.bundleURL, bundleIdentifier: Bundle.main.bundleIdentifier)
+    /// - Parameter defaults: Where the repository ID seen on the first check is remembered.
+    public convenience init(configuration: UpdaterConfiguration, defaults: UserDefaults = .standard) {
+        self.init(configuration: configuration, appURL: Bundle.main.bundleURL, bundleIdentifier: Bundle.main.bundleIdentifier,
+                  client: GitHubReleaseClient(configuration: configuration, pins: RepositoryPins(defaults: defaults)))
     }
 
     init(configuration: UpdaterConfiguration, appURL: URL, bundleIdentifier: String?,

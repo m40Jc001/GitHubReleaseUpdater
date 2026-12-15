@@ -76,7 +76,7 @@ public final class UpdateController: NSObject {
                 relaunch: RelaunchStrategy = .reopenApp,
                 checkInterval: TimeInterval = 24 * 3600,
                 defaults: UserDefaults = .standard) {
-        self.updater = GitHubUpdater(configuration: configuration)
+        self.updater = GitHubUpdater(configuration: configuration, defaults: defaults)
         self.strings = strings
         self.relaunchStrategy = relaunch
         self.checkInterval = checkInterval

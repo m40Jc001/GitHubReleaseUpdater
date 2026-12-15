@@ -237,7 +237,11 @@ What is verified before the installed app is touched:
 4. Bundle identifier and version match, and the code signature is valid. For Developer ID signed apps the update must also satisfy the installed app's designated requirement, checked with `SecStaticCodeCheckValidity`, so a forged Team ID field is rejected.
 5. The update can run here: its `LSMinimumSystemVersion` is not newer than this macOS and its executable has a slice for this CPU.
 
+Before the release list is read, the repository is checked against the one seen on the first update check. The first check stores the repository's numeric GitHub ID in the app's `UserDefaults` (`GitHubReleaseUpdater.repositoryID.<owner/name>`); later checks stop with an error if `owner/name` now belongs to a repository with another ID, for example one created by someone else after the owner renamed or deleted the account. A renamed repository keeps its ID, so updates continue through GitHub's redirect. This costs one extra API request per check and needs no setup.
+
 What it does **not** protect against: for ad-hoc signed apps, someone who controls your GitHub account (or a token with write access to releases) can publish a malicious release with a valid digest. That is the same trust you already place in GitHub when users download your app the first time. Developer ID apps are also protected by the designated-requirement check, so an attacker would need your signing certificate too. Protect the account with 2FA and limit tokens that can publish releases.
+
+The repository ID check is trust on first use: it cannot help if the name was already taken over before an installed copy first checked for updates, or after the app's preferences are deleted. A transferred repository keeps its ID, so whoever you transfer it to can publish updates.
 
 Limitations:
 

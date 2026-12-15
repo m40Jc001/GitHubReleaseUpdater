@@ -126,7 +126,11 @@ curl -fsSL https://github.com/m40Jc001/GitHubReleaseUpdater/releases/latest/down
 4. bundle id 和版本号相符，代码签名有效。有 Developer ID 签名的 app，更新包还要通过 `SecStaticCodeCheckValidity` 检查已安装 app 的 designated requirement，伪造的 Team ID 字段会被拒绝。
 5. 更新包能在这台 Mac 上跑：`LSMinimumSystemVersion` 不高于目前的 macOS，可执行文件有这颗 CPU 的架构。
 
+读取 release 列表之前，还会核对仓库是不是第一次检查更新时的那一个。第一次检查会把仓库在 GitHub 的数字 ID 存进 app 的 `UserDefaults`（`GitHubReleaseUpdater.repositoryID.<owner/name>`）；之后如果 `owner/name` 指向 ID 不同的仓库，例如作者改名或删号后被别人注册了同名仓库，检查会直接报错。仓库改名不会改变 ID，更新会跟着 GitHub 的跳转继续。每次检查多一个 API 请求，不需要任何设置。
+
 防不住的情况：对 ad-hoc 签名的 app，能控制你 GitHub 帐号（或有发布权限的 token）的人，可以发一个 digest 正确的恶意 release。这和用户第一次从 GitHub 下载你的 app 时信任的对象是一样的。Developer ID 的 app 还有 designated requirement 这一关，攻击者还得拿到你的签名证书。请给帐号开两步验证，并限制能发布 release 的 token。
+
+仓库 ID 核对是「首次使用即信任」：如果某份已安装的 app 第一次检查更新之前名字就已经被抢走，或 app 的偏好设置被删掉后重新记录，这一关就挡不住。仓库转移后 ID 不变，所以接手的人可以发布更新。
 
 限制：
 
